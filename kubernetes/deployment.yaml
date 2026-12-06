@@ -1,0 +1,46 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: it-helpdesk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: it-helpdesk
+  template:
+    metadata:
+      labels:
+        app: it-helpdesk
+    spec:
+      containers:
+        - name: it-helpdesk
+          image: henleycw/it-helpdesk:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: it-helpdesk-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: it-helpdesk
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
