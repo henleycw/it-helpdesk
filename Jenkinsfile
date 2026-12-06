@@ -24,8 +24,13 @@ pipeline {
             }
             steps {
                 sh '''
-                    python -m pip install --no-cache-dir -r requirements.txt
+                    export PYTHONUSERBASE="$WORKSPACE/.python-user"
+                    export PATH="$PYTHONUSERBASE/bin:$PATH"
+
+                    python -m pip install --user --no-cache-dir -r requirements.txt
+
                     python -m pytest -v
+
                     python -m flake8 app.py test_app.py
                 '''
             }
