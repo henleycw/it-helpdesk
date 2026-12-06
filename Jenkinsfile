@@ -16,31 +16,27 @@ pipeline {
             }
         }
 
-        stage('Install Dependencies') {
+        stage('Test and Static Code Analysis') {
+            agent {
+                docker {
+                    image 'python:3.11-slim'
+                }
+            }
             steps {
                 sh '''
-                    python3 -m venv .venv
-                    .venv/bin/pip install -r requirements.txt
+                    python -m pip install --no-cache-dir -r requirements.txt
+                    python -m pytest -v
+                    python -m flake8 app.py test_app.py
                 '''
-            }
-        }
-
-        stage('Automated Tests') {
-            steps {
-                sh '.venv/bin/python -m pytest -v'
-            }
-        }
-
-        stage('Static Code Analysis') {
-            steps {
-                sh '.venv/bin/python -m flake8 app.py test_app.py'
             }
         }
 
         stage('Build and Push Docker Image') {
             steps {
                 script {
-                    def appImage = docker.build("${DOCKER_IMAGE}:${IMAGE_TAG}")
+                    def appImage = docker.build(
+                        "${DOCKER_IMAGE}:${IMAGE_TAG}"
+                    )
 
                     docker.withRegistry(
                         'https://index.docker.io/v1/',
